@@ -1,4 +1,5 @@
 const dotenv = require('dotenv');
+const { loadSecrets } = require('./utils/secretsManager');
 
 process.on('uncaughtException', (err) => {
   console.error('UNCAUGHT EXCEPTION! Shutting down...');
@@ -6,18 +7,31 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-dotenv.config({ path: './config.env' });
-const app = require('./app');
-const { poll } = require('./utils/sqsConsumer');
+if (process.env.NODE_ENV !== 'production') {
+  dotenv.config({ path: './config.env' });
+}
+let server;
 
-const port = process.env.PORT || 3005;
-const server = app.listen(port, () => {
-  console.log(`Notification Service running on port ${port}`);
-  // Start SQS consumer in background
-  poll().catch((err) => console.error('SQS consumer crashed:', err.message));
-});
+async function start() {
+  await loadSecrets();
+  const app = require('./app');
+  const { poll } = require('./utils/sqsConsumer');
+
+  const port = process.env.PORT || 3005;
+  server = app.listen(port, () => {
+    console.log(`Notification Service running on port ${port}`);
+    // Start SQS consumer in background after credentials have loaded.
+    poll().catch((err) => console.error('SQS consumer crashed:', err.message));
+  });
+}
 
 process.on('unhandledRejection', (err) => {
   console.error(err.name, err.message);
-  server.close(() => process.exit(1));
+  if (server) server.close(() => process.exit(1));
+  else process.exit(1);
+});
+
+start().catch(() => {
+  console.error('Notification Service startup failed');
+  process.exit(1);
 });

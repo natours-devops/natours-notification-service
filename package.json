@@ -11,6 +11,7 @@
     "start:prod": "cross-env NODE_ENV=production nodemon server.js"
   },
   "dependencies": {
+    "@aws-sdk/client-secrets-manager": "^3.1175.0",
     "@aws-sdk/client-sqs": "^3.600.0",
     "cross-env": "^10.1.0",
     "dotenv": "^16.4.7",
