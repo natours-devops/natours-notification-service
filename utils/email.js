@@ -1,4 +1,11 @@
 const nodemailer = require("nodemailer");
+const path = require("node:path");
+
+const logoCid = "natours-logo@natours.app";
+const emailHeader = `
+        <div style="background-color:#28b487;background-image:linear-gradient(to right bottom,#7dd56f,#28b487);padding:30px;text-align:center;border-radius:4px 4px 0 0">
+          <img src="cid:${logoCid}" alt="Natours" width="78" height="40" style="display:block;margin:0 auto"/>
+        </div>`;
 
 class Email {
   constructor(to, firstName, url) {
@@ -36,15 +43,20 @@ class Email {
       subject,
       html,
       text: html.replace(/<[^>]*>/g, ""),
+      attachments: [
+        {
+          filename: "natours-logo.png",
+          path: path.join(__dirname, "..", "assets", "logo-white.png"),
+          cid: logoCid,
+        },
+      ],
     });
   }
 
   async sendWelcome() {
     const html = `
       <div style="font-family:'Lato',Arial,sans-serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#777">
-        <div style="background:linear-gradient(to right bottom,#7dd56f,#28b487);padding:30px;text-align:center;border-radius:4px 4px 0 0">
-          <img src="https://natours.dev/img/logo-white.png" alt="Natours" style="height:40px"/>
-        </div>
+        ${emailHeader}
         <div style="background:#f7f7f7;padding:40px;border-radius:0 0 4px 4px">
           <h1 style="font-size:22px;font-weight:700;color:#333;margin-bottom:20px">Welcome to the Natours Family, ${this.firstName}!</h1>
           <p style="font-size:16px;line-height:1.6;margin-bottom:20px">We're glad to have you on board. Start exploring our amazing tours.</p>
@@ -57,9 +69,7 @@ class Email {
   async sendPasswordReset() {
     const html = `
       <div style="font-family:'Lato',Arial,sans-serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#777">
-        <div style="background:linear-gradient(to right bottom,#7dd56f,#28b487);padding:30px;text-align:center;border-radius:4px 4px 0 0">
-          <img src="https://natours.dev/img/logo-white.png" alt="Natours" style="height:40px"/>
-        </div>
+        ${emailHeader}
         <div style="background:#f7f7f7;padding:40px;border-radius:0 0 4px 4px">
           <h1 style="font-size:22px;font-weight:700;color:#333;margin-bottom:20px">Password Reset Request</h1>
           <p style="font-size:16px;line-height:1.6;margin-bottom:20px">Hi ${this.firstName}, click below to reset your password. Valid for <strong>10 minutes</strong>.</p>
@@ -73,9 +83,7 @@ class Email {
   async sendBookingConfirmation(tourName, price) {
     const html = `
       <div style="font-family:'Lato',Arial,sans-serif;max-width:600px;margin:0 auto;padding:40px 20px;color:#777">
-        <div style="background:linear-gradient(to right bottom,#7dd56f,#28b487);padding:30px;text-align:center;border-radius:4px 4px 0 0">
-          <img src="https://natours.dev/img/logo-white.png" alt="Natours" style="height:40px"/>
-        </div>
+        ${emailHeader}
         <div style="background:#f7f7f7;padding:40px;border-radius:0 0 4px 4px">
           <h1 style="font-size:22px;font-weight:700;color:#333;margin-bottom:20px">Booking Confirmed!</h1>
           <p style="font-size:16px;line-height:1.6;margin-bottom:20px">Hi ${this.firstName}, your booking for <strong>${tourName}</strong> has been confirmed.</p>
