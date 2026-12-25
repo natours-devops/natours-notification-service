@@ -1,9 +1,10 @@
 const nodemailer = require("nodemailer");
+const path = require("node:path");
 
-const logoUrl = "https://natours.app/img/logo-white.png";
+const logoCid = "natours-logo@natours.app";
 const emailHeader = `
         <div style="background-color:#28b487;background-image:linear-gradient(to right bottom,#7dd56f,#28b487);padding:30px;text-align:center;border-radius:4px 4px 0 0">
-          <img src="${logoUrl}" alt="Natours" width="78" height="40" style="display:block;margin:0 auto"/>
+          <img src="cid:${logoCid}" alt="Natours" width="78" height="40" style="display:block;margin:0 auto"/>
         </div>`;
 
 class Email {
@@ -42,6 +43,13 @@ class Email {
       subject,
       html,
       text: html.replace(/<[^>]*>/g, ""),
+      attachments: [
+        {
+          filename: "natours-logo.png",
+          path: path.join(__dirname, "..", "assets", "logo-white.png"),
+          cid: logoCid,
+        },
+      ],
     });
   }
 
